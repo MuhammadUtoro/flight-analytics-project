@@ -1,0 +1,5 @@
+## Dump File
+demo-*.sql
+*.sql.gz
+*.dump
+*.bak
