@@ -24,11 +24,11 @@ FROM airplanes;
 --5. What are the most common departure airports?
 SELECT departure_airport,
     COUNT(*) AS flight_count
-FROM routes
+FROM flight
     GROUP BY departure_airport
     ORDER BY flight_count DESC LIMIT 1;
 -- We can also use window function RANK()
-SELECT departure_airport
+SELECT departure_airport,
     COUNT(*) as flight_count,
     RANK() OVER(ORDER BY COUNT(*) DESC) AS rank
     FROM routes
