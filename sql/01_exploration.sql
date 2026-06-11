@@ -42,6 +42,6 @@ SELECT arrival_airport,
     GROUP BY arrival_airport;
 
 --7. Check for missing flights
-SELECT flight_id,
+SELECT flight_id
     FROM flights
     WHERE status IS NULL;
