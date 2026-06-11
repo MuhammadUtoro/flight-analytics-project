@@ -47,3 +47,46 @@ SELECT r.departure_airport, r.arrival_airport,
     ON f.route_no = r.route_no
     GROUP BY r.departure_airport, r.arrival_airport
     ORDER BY flight_count DESC LIMIT 10;
+
+--4. Which aircraft perform the most routes?
+SELECT a.airplane_code, a.model,
+    COUNT(r.route_no) AS route_count
+    FROM airplanes_data a
+    LEFT JOIN routes r
+    ON a.airplane_code = r.airplane_code
+    GROUP BY a.airplane_code
+    ORDER BY route_count DESC;
+
+--5. What is the average flight duration by aircrat models?
+SELECT a.airplane_code, a.model,
+    ROUND(AVG(EXTRACT(EPOCH FROM(f.actual_arrival - f.actual_departure))/60),1) AS avg_flight_duration
+    FROM airplanes_data a
+    LEFT JOIN routes r
+    ON a.airplane_code = f.airplane_code
+    LEFT JOIN flights f
+    ON f.route_no = r.route_no
+    GROUP BY a.airplane_code
+    ORDER BY avg_flight_duration DESC;
+
+--6. Which aircraft is most often delayed?
+SELECT a.airplane_code,
+ROUND(AVG(EXTRACT(EPOCH FROM(f.actual_arrival - f.scheduled_arrival))/3600),1) AS delay_in_mins
+    FROM airplanes_data a
+    LEFT JOIN routes r
+    ON a.airplane_code = r.airplane_code
+    LEFT JOIN flights f
+    ON f.route_no = r.route_no
+    GROUP BY a.airplane_code
+    ORDER BY delay_in_mins DESC;
+
+--7. Which routes have the highest average delay?
+SELECT r.route_no, r.departure_airport, r.arrival_airport,
+    ROUND(AVG(EXTRACT(EPOCH FROM(f.actual_arrival - f.scheduled_arrival))/60),1) AS delay_in_mins
+    FROM routes r
+    INNER JOIN flights f
+    ON r.route_no = f.route_no
+    WHERE f.actual_arrival IS NOT NULL AND f.scheduled_arrival IS NOT NULL
+    GROUP BY r.route_no, r.departure_airport, r.arrival_airport
+    ORDER BY delay_in_mins DESC
+    LIMIT 5;
+
