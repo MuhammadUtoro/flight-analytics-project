@@ -89,4 +89,38 @@ SELECT r.route_no, r.departure_airport, r.arrival_airport,
     GROUP BY r.route_no, r.departure_airport, r.arrival_airport
     ORDER BY delay_in_mins DESC
     LIMIT 5;
+-- We can also use window function for these tasks no.1 and no.2 we did already
+--3. Top 10 most popular routes and also flights!
+SELECT r.route_no, RANK() OVER(ORDER BY COUNT(*) DESC) FROM flights f INNER JOIN routes r ON f.route_no = r.route_no GROUP BY r.route_no;
 
+--4.Which aircraft perform the most routes
+SELECT ap.airplane_code,
+RANK() OVER(ORDER BY COUNT(*) DESC) as flight_count
+    FROM airplanes_data ap
+    INNER JOIN routes r
+    ON ap.airplane_code = r.airplane_code
+    GROUP BY ap.airplane_code;
+
+--5. Not a good candidate to use window function
+
+--For number 6 and 7 we need to use subqueries
+--6. Which aircraft is most often delayed?
+WITH aircraft_delay AS (
+    SELECT ap.airplane_code, COUNT(*) FILTER (
+    WHERE f.actual_arrival > f.scheduled_arrival) AS delayed_flights FROM airplanes_data ap INNER JOIN routes r ON ap.airplane_code = r.airplane_code INNER JOIN flights f ON r.route_no = f.route_no GROUP BY ap.airplane_code)
+    SELECT airplane_code, delayed_flights, RANK() OVER(ORDER BY delayed_flights DESC) AS delay_rank FROM aircraft_delay; 
+        
+--7. Which routes have the highest average delay?
+WITH route_delays AS (
+    SELECT r.route_no,
+    ROUND(AVG(EXTRACT(EPOCH FROM(f.actual_arrival - f.scheduled_arrival))/60),1) AS delay_in_mins
+    FROM routes r INNER JOIN flights f
+    ON r.route_no = f.route_no
+    WHERE f.status = 'Arrived'
+    GROUP BY r.route_no
+)
+SELECT
+    route_no, delay_in_mins,
+    RANK() OVER(ORDER BY delay_in_mins DESC) AS delay_rank
+FROM route_delays
+    
