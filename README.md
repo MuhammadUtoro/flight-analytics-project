@@ -4,6 +4,8 @@
 
 This project explores and analyzes commercial flight operations using SQL and visualizes insights using Tableau.  
 The goal is to understand airline performance, route efficiency, airport connectivity, and delay patterns.
+The flight database range from 01.10.2025 to 31.01.2026 and I got from this:
+https://postgrespro.com/community/demodb
 
 The workflow covers:
 - Data exploration in PostgreSQL
